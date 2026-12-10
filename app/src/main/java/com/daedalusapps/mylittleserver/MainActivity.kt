@@ -46,6 +46,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val exportLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+        ) { uri ->
+            val json = model.exportSaveJson()
+            if (uri != null && json != null) {
+                contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            }
+        }
+        val importLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                if (raw != null) model.importSaveJson(raw)
+            }
+        }
         setContent {
             val current = model.uiState.collectAsState().value
             val availableUpdate = model.availableUpdate.collectAsState().value
@@ -255,6 +271,8 @@ class MainActivity : ComponentActivity() {
                             githubStreakDays = current.save.githubStreakDays,
                             onGithubUsernameChanged = model::setGithubUsername,
                             onSyncGithub = model::syncGithubActivity,
+                            onExportBackup = { exportLauncher.launch("my-little-server-backup.json") },
+                            onImportBackup = { importLauncher.launch(arrayOf("application/json", "*/*")) },
                         )
                     }
                     com.daedalusapps.mylittleserver.ui.TutorialOverlay(

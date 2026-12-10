@@ -197,6 +197,8 @@ fun MainScreen(
     githubStreakDays: Int = 0,
     onGithubUsernameChanged: (String) -> Unit = {},
     onSyncGithub: () -> Unit = {},
+    onExportBackup: () -> Unit = {},
+    onImportBackup: () -> Unit = {},
 ) {
     val palette = LocalRackPalette.current
     var showSettings by remember { mutableStateOf(false) }
@@ -743,6 +745,10 @@ fun MainScreen(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { onGithubUsernameChanged(ghDraft); onSyncGithub() }) { Text("Save & Sync GitHub") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onExportBackup) { Text("Export Backup") }
+                        TextButton(onClick = onImportBackup) { Text("Import Backup") }
                     }
                 }
                 Text("My Little Server v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
