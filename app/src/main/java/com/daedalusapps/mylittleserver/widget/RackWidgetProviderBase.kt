@@ -60,7 +60,18 @@ abstract class RackWidgetProviderBase(private val layoutId: Int) : AppWidgetProv
 
         val mood = UiStateMapper.mood(save.rack)
         val spriteRes = SpriteLookup.drawableId(context, save.rack.stage, mood, save.equippedSkin)
-        views.setImageViewResource(R.id.widget_sprite, spriteRes)
+        val composed = WidgetSpriteComposer.compose(
+            context = context,
+            spriteResId = spriteRes,
+            headId = save.equippedHeadAccessory,
+            faceId = save.equippedFaceAccessory,
+            deskId = save.equippedDeskAccessory,
+        )
+        if (composed != null) {
+            views.setImageViewBitmap(R.id.widget_sprite, composed)
+        } else {
+            views.setImageViewResource(R.id.widget_sprite, spriteRes)
+        }
 
         views.setTextViewText(R.id.widget_name, save.rack.name)
         views.setTextViewText(R.id.widget_thermal, "${UiStateMapper.temperatureCelsius(save.rack)}°C")
