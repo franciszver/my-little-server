@@ -102,3 +102,50 @@ fun IosBottomTabBar(
         }
     }
 }
+
+@Composable
+fun IosTopTabBar(
+    activeTab: AppTab,
+    onSelectTab: (AppTab) -> Unit,
+) {
+    val palette = LocalRackPalette.current
+    Surface(color = palette.surface, tonalElevation = 2.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppTab.entries.forEach { tab ->
+                val selected = tab == activeTab
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelectTab(tab) },
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                    color = if (selected) palette.accent.copy(alpha = 0.16f) else palette.surfaceElevated,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = tab.icon(),
+                            contentDescription = tab.label,
+                            tint = if (selected) palette.accent else palette.textSecondary,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            tab.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) palette.accent else palette.textSecondary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
