@@ -21,6 +21,16 @@ A cozy, retro-inspired **Tamagotchi-style server companion** for Android built w
 
 ---
 
+## Late-Game Vision (Concept Art)
+
+| 4-Node Family Cluster | Retired Server Sanctuary | Year-Round Seasonal Loop |
+| :---: | :---: | :---: |
+| ![Cluster Concept](docs/media/concept-cluster.jpg) | ![Sanctuary Concept](docs/media/concept-sanctuary.jpg) | ![Seasons Concept](docs/media/concept-seasons.jpg) |
+
+> See [NARRATION-SCRIPT.md](docs/demo/NARRATION-SCRIPT.md) for the timed demo walkthrough script.
+
+---
+
 ## Features
 - **Tactile Care Mini-Games**:
   - **Cooling & Dust**: Scrub vents, blast compressed air, and reseat fans.
