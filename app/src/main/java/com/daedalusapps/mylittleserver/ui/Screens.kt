@@ -273,6 +273,7 @@ fun MainScreen(
                                     faceAccessory = faceAccessory,
                                     deskAccessory = deskAccessory,
                                     rackName = state.name,
+                                    size = 132.dp,
                                     feedAnimTrigger = feedAnimTrigger,
                                     onBoop = onBoop,
                                 )
@@ -297,38 +298,7 @@ fun MainScreen(
                             }
                             }
                         }
-                        DailyTasksCard(
-                            dailyQuests = dailyQuests,
-                            dailyStreakDays = dailyStreakDays,
-                            streakFreezes = streakFreezes,
-                            rackName = state.name,
-                            onClaimQuest = onClaimDailyQuest,
-                            onClaimBonus = onClaimDailyBonus,
-                            onQuestTap = { kind, setHint ->
-                                when (kind) {
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.COOLING -> onOpenCooling()
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.SECURITY -> onOpenSecurity()
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.STORAGE -> onOpenStorage()
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.POWER -> onOpenPower()
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.CARE_LOOP -> {
-                                        when (state.meters.minByOrNull { it.value }?.key) {
-                                            MeterType.THERMAL -> onOpenCooling()
-                                            MeterType.INTEGRITY -> onOpenSecurity()
-                                            MeterType.CAPACITY -> onOpenStorage()
-                                            MeterType.STABILITY -> onOpenPower()
-                                            null -> onOpenCooling()
-                                        }
-                                    }
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.BOOP ->
-                                        setHint("Tip: Tap ${state.name} above (or RAM Snack) to boop!")
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.RESOLVE_EVENT ->
-                                        if (state.pendingEvents.isNotEmpty()) onResolveEvent()
-                                        else setHint("No active alerts yet — they appear over time!")
-                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.KEEP_HEALTHY ->
-                                        setHint("Keep all 4 vitals healthy to complete this check-in!")
-                                }
-                            },
-                        )
+                        Spacer(Modifier.height(24.dp))
                     }
                     Column(
                         modifier = Modifier
@@ -360,6 +330,38 @@ fun MainScreen(
                             MeterCard(title = "Storage", value = state.meters.getValue(MeterType.CAPACITY), modifier = Modifier.weight(1f), onClick = onOpenStorage)
                             MeterCard(title = "Power", value = state.meters.getValue(MeterType.STABILITY), modifier = Modifier.weight(1f), onClick = onOpenPower)
                         }
+                        DailyTasksCard(
+                            dailyQuests = dailyQuests,
+                            dailyStreakDays = dailyStreakDays,
+                            streakFreezes = streakFreezes,
+                            rackName = state.name,
+                            onClaimQuest = onClaimDailyQuest,
+                            onClaimBonus = onClaimDailyBonus,
+                            onQuestTap = { kind, setHint ->
+                                when (kind) {
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.COOLING -> onOpenCooling()
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.SECURITY -> onOpenSecurity()
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.STORAGE -> onOpenStorage()
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.POWER -> onOpenPower()
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.CARE_LOOP -> {
+                                        when (state.meters.minByOrNull { it.value }?.key) {
+                                            MeterType.THERMAL -> onOpenCooling()
+                                            MeterType.INTEGRITY -> onOpenSecurity()
+                                            MeterType.CAPACITY -> onOpenStorage()
+                                            MeterType.STABILITY -> onOpenPower()
+                                            null -> onOpenCooling()
+                                        }
+                                    }
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.BOOP ->
+                                        setHint("Tip: Tap ${state.name} above (or Data Packets) to boop!")
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.RESOLVE_EVENT ->
+                                        if (state.pendingEvents.isNotEmpty()) onResolveEvent()
+                                        else setHint("No active alerts yet — they appear over time!")
+                                    com.daedalusapps.mylittleserver.sim.DailyQuestKind.KEEP_HEALTHY ->
+                                        setHint("Keep all 4 vitals healthy to complete this check-in!")
+                                }
+                            },
+                        )
                         ClusterBar(
                             nodes = clusterNodes,
                             credits = state.credits,
@@ -368,7 +370,7 @@ fun MainScreen(
                             onLoadBalance = onLoadBalance,
                             onRetireMaxedNode = onRetireMaxedNode,
                         )
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(32.dp))
                     }
                 }
             } else {
