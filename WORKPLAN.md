@@ -76,26 +76,26 @@ Tracked in `P<block>.<seq>` format for both historical releases and upcoming roa
 
 ## Future Roadmap (Planned)
 
-### P12.1 — JSON Save Export & Import Backup
-- **Status**: `TODO`
+### P12.1 — JSON Save Export & Import Backup (`v2.5.0`)
+- **Status**: `DONE`
 - **Context**: Allow users to export/import `rack.json` via Android Storage Access Framework (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) so progress transfers safely between devices.
 - **Red-first check**: `SaveBackupTest` verifies exported JSON round-trips cleanly and rejects corrupted/invalid files.
 - **Done when**: Export and Import buttons in Settings work offline without storage permissions.
 
-### P12.2 — Live Accessories on Home Screen Widgets
-- **Status**: `TODO`
+### P12.2 — Live Accessories on Home Screen Widgets (`v2.6.0`)
+- **Status**: `DONE`
 - **Context**: Render equipped `HEAD`/`FACE`/`DESK` accessories onto a composite `Bitmap` in `RackWidgetProviderBase` so the home screen widget matches the in-app buddy.
 - **Red-first check**: `WidgetBitmapComposerTest` verifies composite bitmap dimensions and non-empty pixels.
 - **Done when**: 2x2 and 4x2 widgets display equipped accessories.
 
-### P12.3 — F-Droid & Play Store Release Metadata
-- **Status**: `TODO`
+### P12.3 — F-Droid & Play Store Release Metadata (`v2.7.0`)
+- **Status**: `DONE`
 - **Context**: Add Fastlane metadata (`fastlane/metadata/android/en-US/`), screenshots, and reproducible release checklist for F-Droid / Play Store submission.
 - **Red-first check**: `tools/check_release_metadata.py` validates required title, short/full descriptions, and changelogs.
 - **Done when**: Metadata passes F-Droid lint checks.
 
-### P12.4 — Co-op Cluster Visitor Pings
-- **Status**: `TODO`
+### P12.4 — Co-op Cluster Visitor Pings (`v2.8.0`)
+- **Status**: `DONE`
 - **Context**: Extend QR Rack Cards so scanning a friend's card can send a temporary "Cluster Boost" sticky note that grants +10% cooling/stability.
 - **Red-first check**: `RackCardCodecTest` verifies boost payload encoding/decoding and signature validation.
 - **Done when**: Visitor View applies and displays friend cluster boosts offline.

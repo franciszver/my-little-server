@@ -122,6 +122,7 @@ class MainActivity : ComponentActivity() {
                         )
                         rackCard && current is SimScreenState.Main -> RackCardScreen(
                             save = current.save,
+                            onCoopBoost = { friend, note -> model.applyFriendClusterBoost(friend, note) },
                             onDone = { rackCard = false },
                         )
                         shop && current is SimScreenState.Main -> ShopScreen(

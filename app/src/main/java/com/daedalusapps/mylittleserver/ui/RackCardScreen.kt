@@ -27,7 +27,11 @@ import com.daedalusapps.mylittleserver.social.RackCardFactory
 import com.daedalusapps.mylittleserver.social.QrRenderer
 
 @Composable
-fun RackCardScreen(save: SaveData, onDone: () -> Unit) {
+fun RackCardScreen(
+    save: SaveData,
+    onCoopBoost: (String, String) -> Unit = { _, _ -> },
+    onDone: () -> Unit,
+) {
     var note by remember { mutableStateOf("") }
     var pastedCode by remember { mutableStateOf("") }
     val myCode = RackCardCodec.encode(RackCardFactory.fromSave(save, note.ifEmpty { null }))
