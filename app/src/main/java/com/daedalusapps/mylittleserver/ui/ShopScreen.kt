@@ -314,6 +314,7 @@ fun ShopScreen(
             OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                 Text("Back to Dashboard")
             }
+            Spacer(Modifier.height(24.dp))
             }
         }
     }
