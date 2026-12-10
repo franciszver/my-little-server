@@ -88,8 +88,31 @@ def github_request(method: str, url: str, token: str, payload: dict | None = Non
         return json.loads(resp.read().decode("utf-8"))
 
 
-def existing_issue_titles(owner: str, repo: str, token: str) -> set[str]:
-    titles: set[str] = set()
+def build_project_add_mutation(project_id: str, content_id: str) -> dict:
+    return {
+        "query": (
+            "mutation($projectId: ID!, $contentId: ID!) { "
+            "addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) "
+            "{ item { id } } }"
+        ),
+        "variables": {"projectId": project_id, "contentId": content_id},
+    }
+
+
+def fetch_project_v2_id(owner: str, project_number: int, token: str) -> str:
+    gql = {
+        "query": (
+            "query($login: String!, $number: Int!) { "
+            "user(login: $login) { projectV2(number: $number) { id } } }"
+        ),
+        "variables": {"login": owner, "number": project_number},
+    }
+    res = github_request("POST", "https://api.github.com/graphql", token, gql)
+    return res["data"]["user"]["projectV2"]["id"]
+
+
+def existing_issue_nodes(owner: str, repo: str, token: str) -> dict[str, str]:
+    nodes: dict[str, str] = {}
     page = 1
     while True:
         url = f"https://api.github.com/repos/{owner}/{repo}/issues?state=all&per_page=100&page={page}"
@@ -97,11 +120,11 @@ def existing_issue_titles(owner: str, repo: str, token: str) -> set[str]:
         if not batch:
             break
         for issue in batch:
-            titles.add(issue["title"])
+            nodes[issue["title"]] = issue["node_id"]
         if len(batch) < 100:
             break
         page += 1
-    return titles
+    return nodes
 
 
 def main() -> None:
@@ -109,6 +132,7 @@ def main() -> None:
     parser.add_argument("--owner", default="franciszver")
     parser.add_argument("--repo", default="my-little-server")
     parser.add_argument("--workplan", type=Path, default=Path("WORKPLAN.md"))
+    parser.add_argument("--project-number", type=int, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -124,28 +148,37 @@ def main() -> None:
     if not token:
         raise SystemExit("GITHUB_TOKEN is not set. Run tools/setup_github_repo.sh first.")
 
-    existing = existing_issue_titles(args.owner, args.repo, token)
+    existing = existing_issue_nodes(args.owner, args.repo, token)
+    project_id = (
+        fetch_project_v2_id(args.owner, args.project_number, token)
+        if args.project_number is not None
+        else None
+    )
     created = 0
     for card in cards:
         payload = build_issue_payload(card)
-        if payload["title"] in existing:
+        node_id = existing.get(payload["title"])
+        if node_id is not None:
             print(f"[SKIP] Already exists: {payload['title']}")
-            continue
-        issue = github_request(
-            "POST",
-            f"https://api.github.com/repos/{args.owner}/{args.repo}/issues",
-            token,
-            {"title": payload["title"], "body": payload["body"], "labels": payload["labels"]},
-        )
-        if payload["state"] == "closed":
-            github_request(
-                "PATCH",
-                f"https://api.github.com/repos/{args.owner}/{args.repo}/issues/{issue['number']}",
+        else:
+            issue = github_request(
+                "POST",
+                f"https://api.github.com/repos/{args.owner}/{args.repo}/issues",
                 token,
-                {"state": "closed"},
+                {"title": payload["title"], "body": payload["body"], "labels": payload["labels"]},
             )
-        created += 1
-        print(f"[CREATED] #{issue['number']} ({payload['state']}) {payload['title']}")
+            node_id = issue["node_id"]
+            if payload["state"] == "closed":
+                github_request(
+                    "PATCH",
+                    f"https://api.github.com/repos/{args.owner}/{args.repo}/issues/{issue['number']}",
+                    token,
+                    {"state": "closed"},
+                )
+            created += 1
+            print(f"[CREATED] #{issue['number']} ({payload['state']}) {payload['title']}")
+        if project_id is not None and node_id:
+            github_request("POST", "https://api.github.com/graphql", token, build_project_add_mutation(project_id, node_id))
     print(f"Sync complete. Created {created} issue(s).")
 
 

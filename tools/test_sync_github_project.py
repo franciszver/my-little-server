@@ -42,6 +42,12 @@ class SyncGitHubProjectTest(unittest.TestCase):
         self.assertEqual("open", todo_payload["state"])
         self.assertIn("roadmap", todo_payload["labels"])
 
+    def test_build_project_add_mutation_formats_graphql(self) -> None:
+        gql = sgp.build_project_add_mutation("PVT_proj123", "I_issue456")
+        self.assertIn("addProjectV2ItemById", gql["query"])
+        self.assertEqual("PVT_proj123", gql["variables"]["projectId"])
+        self.assertEqual("I_issue456", gql["variables"]["contentId"])
+
 
 if __name__ == "__main__":
     unittest.main()
