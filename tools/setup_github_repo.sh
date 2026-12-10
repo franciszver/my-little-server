@@ -53,7 +53,12 @@ git -c credential.helper= push -u "https://${OWNER}:${GITHUB_TOKEN}@github.com/$
 echo ""
 read -rp "Populate GitHub Issues from WORKPLAN.md (historical + future roadmap)? [y/N]: " SYNC_CHOICE
 if [[ "${SYNC_CHOICE,,}" == "y" ]]; then
-  python3 tools/sync_github_project.py --owner "${OWNER}" --repo "${REPO}"
+  read -rp "Optional GitHub Project v2 number to attach issues to (leave blank to skip): " PROJ_NUM
+  if [[ -n "${PROJ_NUM}" ]]; then
+    python3 tools/sync_github_project.py --owner "${OWNER}" --repo "${REPO}" --project-number "${PROJ_NUM}"
+  else
+    python3 tools/sync_github_project.py --owner "${OWNER}" --repo "${REPO}"
+  fi
 fi
 
 echo "Done! Visit: https://github.com/${OWNER}/${REPO}"

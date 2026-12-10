@@ -16,3 +16,4 @@ app/release-keystore.jks
 .env
 .env.*
 version.json
+__pycache__/
