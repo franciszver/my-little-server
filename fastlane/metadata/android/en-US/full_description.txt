@@ -1,0 +1,15 @@
+My Little Server is a cozy, retro-inspired Tamagotchi-style server companion for Android.
+
+Keep your server's 4 vitals healthy through tactile mini-games:
+- Cooling & Dust: Scrub vents, blast compressed air, and reseat fans.
+- Patching & Security: Zap incoming DDoS packets and swipe right to patch.
+- Storage & Logs: Incinerate /var/log blocks and defragment storage rows.
+- Cables & Power: Drag-and-snap animated power cables and crank the UPS.
+
+Features:
+- Daily Tasks, Streaks, and optional GitHub Public Activity Sync
+- Multi-Server Cluster (up to 4 concurrent servers) & Retired Server Sanctuary
+- Procedural Shop with 2,300+ template combinations & Animal Crossing-style seasons
+- Interactive 2x2 and 4x2 home screen widgets with live accessories
+- JSON Save Export & Import backup
+- Dark Mode & responsive portrait/landscape layouts

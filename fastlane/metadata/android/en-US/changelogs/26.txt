@@ -1,0 +1,3 @@
+- Added F-Droid & Play Store Fastlane release metadata
+- Added live equipped accessories on home screen widgets
+- Added JSON Save Export & Import backup in Settings
