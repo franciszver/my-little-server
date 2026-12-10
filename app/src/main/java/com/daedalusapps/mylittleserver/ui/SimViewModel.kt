@@ -318,6 +318,26 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
         return false
     }
 
+    fun applyFriendClusterBoost(friendName: String, note: String): Boolean {
+        val now = System.currentTimeMillis()
+        var applied = false
+        session.update { save ->
+            val boosted = com.daedalusapps.mylittleserver.social.CoopClusterBoost.applyFriendPing(save, friendName, note, now)
+            if (boosted != null) {
+                applied = true
+                boosted
+            } else {
+                save
+            }
+        }?.let {
+            if (applied) {
+                _uiState.value = SimScreenState.Main(it)
+                play(Sfx.HAPPY_CHIRP, it)
+            }
+        }
+        return applied
+    }
+
     fun buyAccessory(accessoryId: String) {
         val item = com.daedalusapps.mylittleserver.save.AccessoryCatalog.byId(accessoryId) ?: return
         session.update { com.daedalusapps.mylittleserver.save.AccessoryEconomy.purchase(it, item) ?: it }
