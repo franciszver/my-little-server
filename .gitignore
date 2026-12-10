@@ -17,3 +17,7 @@ app/release-keystore.jks
 .env.*
 version.json
 __pycache__/
+
+.venv-media/
+*.mp4
+*.wav
