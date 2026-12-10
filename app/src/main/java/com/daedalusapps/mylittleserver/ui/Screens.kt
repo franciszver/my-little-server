@@ -293,6 +293,7 @@ fun MainScreen(
                                         }
                                     }
                                 }
+                                ClusterFamilyShelf(nodes = clusterNodes, skin = skin, onSwitchNode = onSwitchNode)
                             }
                             }
                         }
@@ -359,10 +360,6 @@ fun MainScreen(
                             MeterCard(title = "Storage", value = state.meters.getValue(MeterType.CAPACITY), modifier = Modifier.weight(1f), onClick = onOpenStorage)
                             MeterCard(title = "Power", value = state.meters.getValue(MeterType.STABILITY), modifier = Modifier.weight(1f), onClick = onOpenPower)
                         }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onOpenShop, modifier = Modifier.weight(1f).height(48.dp)) { Text("Shop") }
-                            OutlinedButton(onClick = onOpenRackCard, modifier = Modifier.weight(1f).height(48.dp)) { Text("Rack Card") }
-                        }
                         ClusterBar(
                             nodes = clusterNodes,
                             credits = state.credits,
@@ -371,6 +368,7 @@ fun MainScreen(
                             onLoadBalance = onLoadBalance,
                             onRetireMaxedNode = onRetireMaxedNode,
                         )
+                        Spacer(Modifier.height(24.dp))
                     }
                 }
             } else {
@@ -641,16 +639,15 @@ fun MainScreen(
             }
 
             Spacer(Modifier.height(12.dp))
-
-            // Bottom Action Row
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onOpenShop, modifier = Modifier.weight(1f).height(48.dp)) {
-                    Text("Shop & Rig")
-                }
-                OutlinedButton(onClick = onOpenRackCard, modifier = Modifier.weight(1f).height(48.dp)) {
-                    Text("Rack Card")
-                }
-            }
+            ClusterBar(
+                nodes = clusterNodes,
+                credits = state.credits,
+                onSwitchNode = onSwitchNode,
+                onAddNode = onAddNode,
+                onLoadBalance = onLoadBalance,
+                onRetireMaxedNode = onRetireMaxedNode,
+            )
+            Spacer(Modifier.height(24.dp))
         }
             }
         }
@@ -977,6 +974,51 @@ private fun ClusterBar(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClusterFamilyShelf(
+    nodes: List<com.daedalusapps.mylittleserver.sim.RackState>,
+    skin: String,
+    onSwitchNode: (Int) -> Unit,
+) {
+    if (nodes.size <= 1) return
+    val palette = LocalRackPalette.current
+    Spacer(Modifier.height(8.dp))
+    Text(
+        "Cluster Family (tap to focus)",
+        style = MaterialTheme.typography.labelSmall,
+        color = palette.textSecondary,
+    )
+    Spacer(Modifier.height(4.dp))
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        nodes.drop(1).forEachIndexed { idx, node ->
+            val nodeIndex = idx + 1
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable { onSwitchNode(nodeIndex) }.padding(4.dp),
+            ) {
+                RackieHero(
+                    stage = node.stage,
+                    mood = UiStateMapper.mood(node),
+                    skin = skin,
+                    status = node.status,
+                    branch = node.branch,
+                    size = 52.dp,
+                    rackName = node.name,
+                    onBoop = { onSwitchNode(nodeIndex) },
+                )
+                Text(
+                    "${node.name} S${node.stage}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textPrimary,
+                )
             }
         }
     }

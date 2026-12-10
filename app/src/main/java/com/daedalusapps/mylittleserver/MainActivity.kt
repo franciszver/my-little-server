@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
                 }
                 androidx.compose.material3.Scaffold(
                     modifier = androidx.compose.ui.Modifier.fillMaxSize().safeDrawingPadding(),
+                    contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
                     bottomBar = {
                         if (showBottomBar) {
                             com.daedalusapps.mylittleserver.ui.IosBottomTabBar(
