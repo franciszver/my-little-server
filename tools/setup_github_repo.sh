@@ -47,6 +47,19 @@ fi
 git remote set-url origin "https://github.com/${OWNER}/${REPO}.git" 2>/dev/null || \
   git remote add origin "https://github.com/${OWNER}/${REPO}.git"
 
+echo "Setting repository description and topics..."
+curl -sf -X PATCH \
+  -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+  -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/${OWNER}/${REPO}" \
+  -d '{"description":"Cozy retro Tamagotchi-style server companion for Android — mini-games, widgets, clusters, seasonal loop, and GitHub activity streaks."}' >/dev/null || true
+
+curl -sf -X PUT \
+  -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+  -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/${OWNER}/${REPO}/topics" \
+  -d '{"names":["android","kotlin","jetpack-compose","tamagotchi","virtual-pet","homelab","gplv3"]}' >/dev/null || true
+
 echo "Pushing main and tags to origin..."
 git -c credential.helper= push -u "https://${OWNER}:${GITHUB_TOKEN}@github.com/${OWNER}/${REPO}.git" main --tags
 

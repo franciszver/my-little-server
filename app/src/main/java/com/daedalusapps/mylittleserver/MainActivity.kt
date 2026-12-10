@@ -93,9 +93,9 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.material3.Scaffold(
                     modifier = androidx.compose.ui.Modifier.fillMaxSize().safeDrawingPadding(),
                     contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
-                    bottomBar = {
+                    topBar = {
                         if (showBottomBar) {
-                            com.daedalusapps.mylittleserver.ui.IosBottomTabBar(
+                            com.daedalusapps.mylittleserver.ui.IosTopTabBar(
                                 activeTab = activeTab,
                                 onSelectTab = { tab ->
                                     shop = tab == com.daedalusapps.mylittleserver.ui.AppTab.SHOP
