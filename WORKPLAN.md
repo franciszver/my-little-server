@@ -1,66 +1,101 @@
-# Workplan: My Little Server v1.2.0 – v1.7.0
+# Workplan: My Little Server
 
-Active feature pass following `docs/CURR-AGENT-EFFORT.md` and `AGENTS.md`.
-Each card = one feature branch -> red-first test commit -> implementation -> gates -> merge to `main` -> version bump.
-
----
-
-### P10.1 — Daily Tasks, Quests & Streaks (`v1.2.0`, `versionCode = 3`)
-- **Status**: `TODO`
-- **Branch**: `feat/v1-2-daily-tasks`
-- **Context**: Users need Duolingo-style daily micro-goals and a daily check-in streak with Streak Freezes so they can earn Compute Credits faster and stay engaged.
-- **Red-first check**:
-  - `SaveCompatibilityTest` deserializes v1.0.0 and v1.1.0 `rack.json` fixtures cleanly.
-  - `DailyQuestEngineTest` verifies deterministic 3-quest generation per `(seed, dayEpoch)`, progress tracking, single-claim reward, Bonus Chest (+50 credits, +25 XP), and streak increment/freeze/reset logic.
-- **Done when**: `DailyQuests.kt`, `SaveData.kt`, `SaveRepository.kt` (`ignoreUnknownKeys = true`), `Shop.kt`, `SimViewModel.kt`, `Screens.kt`, `ShopScreen.kt` updated; all unit tests & release build green; merged to `main`.
+Tracked in `P<block>.<seq>` format for both historical releases and upcoming roadmap work.
 
 ---
 
-### P10.2 — Interactive Tutorial Mode (`v1.3.0`, `versionCode = 4`)
-- **Status**: `TODO`
-- **Branch**: `feat/v1-3-tutorial-mode`
-- **Context**: First-time users need a guided 6-step walkthrough of Rackie, vitals, care loops, daily tasks, shop, and settings/widgets, with a Skip button on every step and a "Replay Tutorial" trigger in Settings.
-- **Red-first check**:
-  - `TutorialControllerTest` verifies `shouldAutoStart(save)` is true only for fresh saves (`!tutorialCompleted && totalCareSessions == 0`) and step navigation/skip/restart clamp cleanly.
-- **Done when**: `TutorialOverlay.kt`, `SaveData.kt`, `SimViewModel.kt`, `Screens.kt`, `MainActivity.kt` updated; `SaveCompatibilityTest` extended with v1.2.0 fixture; all unit tests & release build green; merged to `main`.
+## Historical Releases (Completed)
+
+### P10.1 — Daily Tasks, Quests & Streaks (`v1.2.0`)
+- **Status**: `DONE`
+- **Context**: Duolingo-style daily micro-goals, check-in streaks, and Streak Freeze protection.
+- **Red-first check**: `DailyQuestEngineTest` + `SaveCompatibilityTest`.
+- **Done when**: 3 daily quests, Bonus Chest, and Streak Freeze wired and verified.
+
+### P10.2 — Interactive Tutorial Mode (`v1.3.0`)
+- **Status**: `DONE`
+- **Context**: First-run 6-step walkthrough with Skip and Replay Tutorial in Settings.
+- **Red-first check**: `TutorialControllerTest`.
+- **Done when**: Auto-starts on fresh saves and replays cleanly from Settings.
+
+### P10.3 — Speaking Script & Time Callouts (`v1.4.0`)
+- **Status**: `DONE`
+- **Context**: Time-of-day greetings, hour/half-hour callouts, and 12s auto-rotating speech bubbles.
+- **Red-first check**: `RackieDialogueTest`.
+- **Done when**: `RackieDialogue` powers `RackieHero` bubbles and widget snippets.
+
+### P10.4 — Tamagotchi Accessories & Animations (`v1.5.0`)
+- **Status**: `DONE`
+- **Context**: 8 Canvas overlay accessories (`HEAD`/`FACE`/`DESK`) and sleepy/shiver animations.
+- **Red-first check**: `AccessoryCatalogTest` + `TreatActionTest`.
+- **Done when**: Accessories buyable/equippable in Shop and rendered on `RackieHero`.
+
+### P10.5 — Duolingo-Style Notifications & Settings (`v1.6.0`)
+- **Status**: `DONE`
+- **Context**: Respectful frequency caps, quiet hours, and Quick Ping / Quick Dust actions.
+- **Red-first check**: `NotificationPolicyTest`.
+- **Done when**: `RackNotificationScheduler` and Settings controls verified.
+
+### P10.6 — Interactive Visual Android Widgets (`v1.7.0`)
+- **Status**: `DONE`
+- **Context**: 2x2 and 4x2 RemoteViews widgets with live sprite, speech snippet, and Boop/Ping/Dust.
+- **Red-first check**: `WidgetActionTest`.
+- **Done when**: Both widgets render and mutate save state cleanly.
+
+### P11.1 — Dark Mode & iOS Navigation (`v1.9.0`–`v1.10.0`)
+- **Status**: `DONE`
+- **Context**: `System/Light/Dark` theme mode + `< Dashboard` header and bottom tab bar.
+- **Red-first check**: `ThemeModeTest` + `NavigationTabTest`.
+- **Done when**: Theme persists in `SaveData` and tab navigation works across screens.
+
+### P11.2 — Purchasable Backgrounds & Server Consumables (`v1.11.0`–`v1.12.0`)
+- **Status**: `DONE`
+- **Context**: 5 Canvas backdrops, realistic consumables (`Backup`, `Logs`, `Coolant`), and feeding animation.
+- **Red-first check**: `BackgroundCatalogTest` + `ConsumableCatalogTest`.
+- **Done when**: Backgrounds and consumables buyable/usable with feeding orb animation.
+
+### P11.3 — Multi-Server Cluster & Retired Sanctuary (`v2.0.0`–`v2.1.0`)
+- **Status**: `DONE`
+- **Context**: Up to 4 concurrent servers, Load Balance, and animated Retired Server Sanctuary.
+- **Red-first check**: `ClusterEngineTest` + `SanctuaryStateTest`.
+- **Done when**: Cluster switching, load balancing, and Stage-4 retirement verified.
+
+### P11.4 — Procedural Shop & Seasonal Loop (`v2.2.0`–`v2.3.0`)
+- **Status**: `DONE`
+- **Context**: 2,304+ procedural shop combinations + Animal Crossing-style 12-month seasonal loop.
+- **Red-first check**: `ProceduralCatalogTest` + `SeasonEngineTest`.
+- **Done when**: Daily Featured Stock rotates with seasonal exclusives and ambient particles.
+
+### P11.5 — GitHub Activity Sync & Public Polish (`v2.4.0`–`v2.4.1`)
+- **Status**: `DONE`
+- **Context**: Public GitHub activity bonus (`+30c`/`+15 XP`) + coding streak + ClusterFamilyShelf.
+- **Red-first check**: `GitHubActivityTest`.
+- **Done when**: Syncs public GitHub events and displays cluster family shelf cleanly.
 
 ---
 
-### P10.3 — Rackie Speaking Script & Time Callouts (`v1.4.0`, `versionCode = 5`)
+## Future Roadmap (Planned)
+
+### P12.1 — JSON Save Export & Import Backup
 - **Status**: `TODO`
-- **Branch**: `feat/v1-4-speaking-script`
-- **Context**: Rackie should feel alive with a speaking script: status lines, cozy musings, event reactions, and time-of-day/hour callouts delivered via speech bubbles and procedural chirps.
-- **Red-first check**:
-  - `RackieDialogueTest` verifies time-of-day buckets, top-of-hour/half-hour callouts, critical/mood priority, event reactions, and deterministic cycling.
-- **Done when**: `RackieDialogue.kt`, `RackieHero.kt`, `Screens.kt`, `MainActivity.kt` updated; all unit tests & release build green; merged to `main`.
+- **Context**: Allow users to export/import `rack.json` via Android Storage Access Framework (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) so progress transfers safely between devices.
+- **Red-first check**: `SaveBackupTest` verifies exported JSON round-trips cleanly and rejects corrupted/invalid files.
+- **Done when**: Export and Import buttons in Settings work offline without storage permissions.
 
----
-
-### P10.4 — Tamagotchi Accessories & Animations (`v1.5.0`, `versionCode = 6`)
+### P12.2 — Live Accessories on Home Screen Widgets
 - **Status**: `TODO`
-- **Branch**: `feat/v1-5-accessories-animations`
-- **Context**: Add wearable accessories (`HEAD`, `FACE`, `DESK` slots) rendered as pixel-art Canvas overlays across all skins/stages, plus Tamagotchi animations (sleepy `Zzz`, celebration confetti, shiver, munch wiggle) and a "RAM Snack" quick-treat action.
-- **Red-first check**:
-  - `AccessoryCatalogTest` verifies purchase, equip per slot, unequip, and lockouts.
-  - `TreatActionTest` verifies 30m cooldown, +5 XP, +3 lowest meter, and quest progress.
-- **Done when**: `AccessoryCatalog.kt`, `AccessoryOverlay.kt`, `RackieHero.kt`, `ShopScreen.kt`, `Screens.kt`, `SimViewModel.kt` updated; `SaveCompatibilityTest` extended with v1.4.0 fixture; all unit tests & release build green; merged to `main`.
+- **Context**: Render equipped `HEAD`/`FACE`/`DESK` accessories onto a composite `Bitmap` in `RackWidgetProviderBase` so the home screen widget matches the in-app buddy.
+- **Red-first check**: `WidgetBitmapComposerTest` verifies composite bitmap dimensions and non-empty pixels.
+- **Done when**: 2x2 and 4x2 widgets display equipped accessories.
 
----
-
-### P10.5 — Duolingo-Style Notifications & Settings (`v1.6.0`, `versionCode = 7`)
+### P12.3 — F-Droid & Play Store Release Metadata
 - **Status**: `TODO`
-- **Branch**: `feat/v1-6-notifications`
-- **Context**: Respectful, configurable Duolingo-style notifications with frequency caps, category toggles, quiet hours, and interactive notification actions ("Quick Ping", "Quick Dust").
-- **Red-first check**:
-  - `NotificationPolicyTest` verifies master toggle, frequency caps (`OFF=0`, `GENTLE=1`, `BALANCED=2`, `ACTIVE=3`), category toggles, quiet hours wrap-around, vacation mode, and priority message selection.
-- **Done when**: `NotificationPrefs.kt`, `NotificationPolicy.kt`, `RackNotificationScheduler.kt`, `RackNotificationReceiver.kt`, `AndroidManifest.xml`, `Screens.kt`, `SimViewModel.kt` updated; `SaveCompatibilityTest` extended with v1.5.0 fixture; all unit tests & release build green; merged to `main`.
+- **Context**: Add Fastlane metadata (`fastlane/metadata/android/en-US/`), screenshots, and reproducible release checklist for F-Droid / Play Store submission.
+- **Red-first check**: `tools/check_release_metadata.py` validates required title, short/full descriptions, and changelogs.
+- **Done when**: Metadata passes F-Droid lint checks.
 
----
-
-### P10.6 — Interactive Visual Android Widgets Upgrade (`v1.7.0`, `versionCode = 8`)
+### P12.4 — Co-op Cluster Visitor Pings
 - **Status**: `TODO`
-- **Branch**: `feat/v1-7-widget-upgrade`
-- **Context**: Upgrade the 2x2 and 4x2 RemoteViews widgets with Rackie's live chibi sprite, cozy/hardcore card styling, streak badge, speech snippet, and interactive Boop / Ping / Quick Dust pill buttons.
-- **Red-first check**:
-  - `WidgetActionTest` verifies `WidgetActions.boop`, `ping`, and `quickDust` tick `SimEngine` and record daily quest progress.
-- **Done when**: `WidgetActions.kt`, `RackWidgetProviderBase.kt`, `SmallRackWidgetProvider.kt`, `MediumRackWidgetProvider.kt`, `widget_small.xml`, `widget_medium.xml`, widget drawables, `AndroidManifest.xml`, `SimViewModel.kt` updated; all unit tests & release build green; merged to `main`.
+- **Context**: Extend QR Rack Cards so scanning a friend's card can send a temporary "Cluster Boost" sticky note that grants +10% cooling/stability.
+- **Red-first check**: `RackCardCodecTest` verifies boost payload encoding/decoding and signature validation.
+- **Done when**: Visitor View applies and displays friend cluster boosts offline.
