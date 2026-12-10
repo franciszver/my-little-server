@@ -659,97 +659,147 @@ fun MainScreen(
 
     if (showSettings) {
         ModalBottomSheet(onDismissRequest = { showSettings = false }) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Text("Audio & Rack Info", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
+            var showSensitive by remember { mutableStateOf(false) }
+            val maskTransform = if (showSensitive) {
+                androidx.compose.ui.text.input.VisualTransformation.None
+            } else {
+                androidx.compose.ui.text.input.PasswordVisualTransformation()
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Settings & Rack Info", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("SFX Volume: ${(sfxVolume * 100).toInt()}%", fontFamily = FontFamily.Monospace)
                 Slider(value = sfxVolume, onValueChange = { onVolumesChanged(it, 0f) })
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { onVolumesChanged(0f, 0f) }) { Text("Mute") }
                 }
-                Spacer(Modifier.height(8.dp))
                 Text("Best Uptime: ${state.bestUptime}  •  Parts Installed: ${state.ownedPartsCount}/5", style = MaterialTheme.typography.bodySmall)
                 if (state.badges.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
                     val badgeNames = state.badges.mapNotNull { id -> Badge.entries.firstOrNull { it.id == id }?.title }
                     Text("Badges: ${badgeNames.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
                 }
-                Spacer(Modifier.height(8.dp))
                 if (state.mode == GameMode.HARDCORE) {
                     OutlinedButton(onClick = onToggleVacationMode, modifier = Modifier.fillMaxWidth()) {
                         Text(if (vacationModeActive) "Vacation Mode: ON (Tap to Resume)" else "Vacation Mode: OFF (Pause Decay)")
                     }
-                    Spacer(Modifier.height(8.dp))
+                }
+
+                Text("Theme", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ThemeMode.entries.forEach { modeOption ->
+                        androidx.compose.material3.FilterChip(
+                            selected = themeMode == modeOption,
+                            onClick = { onThemeModeChanged(modeOption) },
+                            label = { Text(modeOption.label) },
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Notifications", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                    androidx.compose.material3.Switch(
+                        checked = notificationPrefs.enabled,
+                        onCheckedChange = { onNotificationPrefsChanged(notificationPrefs.copy(enabled = it)) },
+                    )
+                }
+                if (notificationPrefs.enabled) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        com.daedalusapps.mylittleserver.notify.NotificationFrequency.entries.forEach { freq ->
+                            androidx.compose.material3.FilterChip(
+                                selected = notificationPrefs.frequency == freq,
+                                onClick = { onNotificationPrefsChanged(notificationPrefs.copy(frequency = freq)) },
+                                label = { Text(freq.name.lowercase()) },
+                            )
+                        }
+                    }
+                    TextButton(onClick = onSendTestNotification) { Text("Send Test Notification") }
+                }
+
+                Text("Server Lifecycle Preview", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = palette.surfaceElevated),
+                    border = BorderStroke(1.dp, palette.border),
+                ) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            listOf(1 to "S1 Mini", 2 to "S2 Tower", 3 to "S3 Blade", 4 to "S4 Cluster").forEach { (st, lbl) ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    RackieHero(stage = st, mood = Mood.HAPPY, skin = skin, size = 46.dp, rackName = lbl)
+                                    Text(lbl, style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+                                }
+                            }
+                        }
+                        Text(
+                            "Grow from Mini-PC to Stage 4, run 4-node Clusters, or retire legends to the Sanctuary.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            showSettings = false
+                            onReplayTutorial()
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Replay Tutorial") }
+                    OutlinedButton(
+                        onClick = {
+                            showSettings = false
+                            onOpenSanctuary()
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Sanctuary") }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Show Sensitive Fields", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                    androidx.compose.material3.Switch(checked = showSensitive, onCheckedChange = { showSensitive = it })
                 }
                 var urlDraft by remember(updateManifestUrl) { mutableStateOf(updateManifestUrl) }
                 OutlinedTextField(
                     value = urlDraft,
                     onValueChange = { urlDraft = it },
                     label = { Text("Update Manifest URL (HTTPS)") },
+                    visualTransformation = maskTransform,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onUpdateManifestUrlChanged(urlDraft) }) { Text("Save URL") }
-                    TextButton(onClick = {
-                        showSettings = false
-                        onReplayTutorial()
-                    }) { Text("Replay Tutorial") }
-                    TextButton(onClick = {
-                        showSettings = false
-                        onOpenSanctuary()
-                    }) { Text("Retired Server Sanctuary") }
-                    Spacer(Modifier.height(6.dp))
-                    Text("Theme", style = MaterialTheme.typography.labelMedium, color = palette.textSecondary)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ThemeMode.entries.forEach { modeOption ->
-                            androidx.compose.material3.FilterChip(
-                                selected = themeMode == modeOption,
-                                onClick = { onThemeModeChanged(modeOption) },
-                                label = { Text(modeOption.label) },
-                            )
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("Notifications", color = palette.textPrimary)
-                        androidx.compose.material3.Switch(
-                            checked = notificationPrefs.enabled,
-                            onCheckedChange = { onNotificationPrefsChanged(notificationPrefs.copy(enabled = it)) },
-                        )
-                    }
-                    if (notificationPrefs.enabled) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            com.daedalusapps.mylittleserver.notify.NotificationFrequency.entries.forEach { freq ->
-                                androidx.compose.material3.FilterChip(
-                                    selected = notificationPrefs.frequency == freq,
-                                    onClick = { onNotificationPrefsChanged(notificationPrefs.copy(frequency = freq)) },
-                                    label = { Text(freq.name.lowercase()) },
-                                )
-                            }
-                        }
-                        TextButton(onClick = onSendTestNotification) { Text("Send Test Notification") }
-                    }
                     TextButton(onClick = onCheckUpdates) { Text("Check for Updates") }
-                    Spacer(Modifier.height(6.dp))
-                    var ghDraft by remember(githubUsername) { mutableStateOf(githubUsername) }
-                    OutlinedTextField(
-                        value = ghDraft,
-                        onValueChange = { ghDraft = it },
-                        label = { Text("GitHub Username (public activity)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { onGithubUsernameChanged(ghDraft); onSyncGithub() }) { Text("Save & Sync GitHub") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onExportBackup) { Text("Export Backup") }
-                        TextButton(onClick = onImportBackup) { Text("Import Backup") }
-                    }
+                }
+
+                var ghDraft by remember(githubUsername) { mutableStateOf(githubUsername) }
+                OutlinedTextField(
+                    value = ghDraft,
+                    onValueChange = { ghDraft = it },
+                    label = { Text("GitHub Username (public activity)") },
+                    visualTransformation = maskTransform,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TextButton(onClick = { onGithubUsernameChanged(ghDraft); onSyncGithub() }) { Text("Save & Sync GitHub") }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onExportBackup, modifier = Modifier.weight(1f)) { Text("Export Backup") }
+                    OutlinedButton(onClick = onImportBackup, modifier = Modifier.weight(1f)) { Text("Import Backup") }
                 }
                 Text("My Little Server v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                 Spacer(Modifier.height(16.dp))
