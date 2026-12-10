@@ -1,0 +1,52 @@
+package com.daedalusapps.mylittleserver.update
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class UpdateCheckerTest {
+
+    @Test
+    fun evaluateReturnsManifestOnlyWhenRemoteVersionIsNewer() {
+        val json = """
+            {
+              "versionCode": 2,
+              "versionName": "1.1.0",
+              "apkUrl": "https://example.com/app-release-1.1.0.apk",
+              "sha256": "abc123",
+              "notes": "v1.1.0 polish"
+            }
+        """.trimIndent()
+
+        val newer = UpdateChecker.evaluate(currentVersionCode = 1, manifestJson = json)
+        assertNotNull(newer)
+        assertEquals(2, newer!!.versionCode)
+        assertEquals("1.1.0", newer.versionName)
+
+        assertNull(UpdateChecker.evaluate(currentVersionCode = 2, manifestJson = json))
+        assertNull(UpdateChecker.evaluate(currentVersionCode = 3, manifestJson = json))
+        assertNull(UpdateChecker.evaluate(currentVersionCode = 1, manifestJson = "not-json"))
+        assertNull(
+            UpdateChecker.evaluate(
+                currentVersionCode = 1,
+                manifestJson = """{"versionCode":2,"versionName":"1.1.0","apkUrl":"file:///tmp/x.apk"}""",
+            ),
+        )
+    }
+
+    @Test
+    fun verifySha256MatchesCaseInsensitivelyAndRejectsMismatch() {
+        val bytes = "hello-mls".toByteArray()
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+        val hex = digest.joinToString("") { "%02x".format(it) }
+
+        assertTrue(UpdateChecker.verifySha256(bytes, hex))
+        assertTrue(UpdateChecker.verifySha256(bytes, hex.uppercase()))
+        assertTrue(UpdateChecker.verifySha256(bytes, null))
+        assertTrue(UpdateChecker.verifySha256(bytes, "   "))
+        assertFalse(UpdateChecker.verifySha256(bytes, "0000000000000000"))
+    }
+}
