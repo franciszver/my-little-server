@@ -302,6 +302,22 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun exportSaveJson(): String? {
+        val save = (uiState.value as? SimScreenState.Main)?.save ?: return null
+        return com.daedalusapps.mylittleserver.save.SaveBackup.exportJson(save)
+    }
+
+    fun importSaveJson(raw: String): Boolean {
+        val imported = com.daedalusapps.mylittleserver.save.SaveBackup.importJson(raw) ?: return false
+        session.update { imported }?.let {
+            _uiState.value = SimScreenState.Main(it)
+            play(Sfx.POST_BEEP, it)
+            com.daedalusapps.mylittleserver.widget.RackWidgetProviderBase.requestRefreshAll(getApplication())
+            return true
+        }
+        return false
+    }
+
     fun buyAccessory(accessoryId: String) {
         val item = com.daedalusapps.mylittleserver.save.AccessoryCatalog.byId(accessoryId) ?: return
         session.update { com.daedalusapps.mylittleserver.save.AccessoryEconomy.purchase(it, item) ?: it }
