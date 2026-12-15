@@ -58,6 +58,9 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
     private val _updateDownloading = MutableStateFlow(false)
     val updateDownloading: StateFlow<Boolean> = _updateDownloading.asStateFlow()
 
+    private val _updateCheckStatus = MutableStateFlow<String?>(null)
+    val updateCheckStatus: StateFlow<String?> = _updateCheckStatus.asStateFlow()
+
     private val _tutorialState = MutableStateFlow(TutorialState())
     val tutorialState: StateFlow<TutorialState> = _tutorialState.asStateFlow()
 
@@ -69,7 +72,7 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         refresh()
-        checkForUpdates()
+        checkForUpdates(manual = false)
         syncGithubActivity()
     }
 
@@ -464,16 +467,38 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
             ?.let { _uiState.value = SimScreenState.Main(it) }
     }
 
-    fun checkForUpdates() {
-        val url = (uiState.value as? SimScreenState.Main)?.save?.updateManifestUrl
+    fun checkForUpdates(manual: Boolean = true) {
+        val save = (uiState.value as? SimScreenState.Main)?.save
+        val url = save?.updateManifestUrl
             ?.takeIf { it.isNotBlank() }
             ?: UpdateChecker.DEFAULT_MANIFEST_URL
+        val ignoredCode = save?.ignoredUpdateVersionCode
+        if (manual) _updateCheckStatus.value = "Checking for updates..."
         viewModelScope.launch {
-            _availableUpdate.value = UpdateChecker.fetchAvailableUpdate(url, BuildConfig.VERSION_CODE)
+            val manifest = UpdateChecker.fetchAvailableUpdate(url, BuildConfig.VERSION_CODE)
+            if (manifest != null && (!manual && manifest.versionCode == ignoredCode)) {
+                _availableUpdate.value = null
+            } else {
+                _availableUpdate.value = manifest
+            }
+            if (manual) {
+                _updateCheckStatus.value = if (manifest != null) {
+                    "Update v${manifest.versionName} available!"
+                } else {
+                    "You're on the latest version (v${BuildConfig.VERSION_NAME})."
+                }
+            }
         }
     }
 
     fun dismissUpdate() {
+        _availableUpdate.value = null
+    }
+
+    fun ignoreUpdate() {
+        val versionCode = _availableUpdate.value?.versionCode ?: return
+        session.update { it.copy(ignoredUpdateVersionCode = versionCode) }
+            ?.let { _uiState.value = SimScreenState.Main(it) }
         _availableUpdate.value = null
     }
 
