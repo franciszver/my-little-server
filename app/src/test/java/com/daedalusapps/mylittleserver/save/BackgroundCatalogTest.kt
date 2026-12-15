@@ -35,4 +35,20 @@ class BackgroundCatalogTest {
         val equipped = BackgroundEconomy.equip(bought, bg.id)!!
         assertEquals(bg.id, equipped.equippedBackground)
     }
+
+    @Test
+    fun `custom background requires path to equip and setCustomBackground equips it`() {
+        val base = save()
+        assertNull(BackgroundEconomy.equip(base, BackgroundCatalog.CUSTOM_BACKGROUND))
+
+        val withPhoto = BackgroundEconomy.setCustomBackground(base, "/data/user/0/app/files/custom_background.jpg")
+        assertEquals("/data/user/0/app/files/custom_background.jpg", withPhoto.customBackgroundPath)
+        assertEquals(BackgroundCatalog.CUSTOM_BACKGROUND, withPhoto.equippedBackground)
+
+        val switchedAway = BackgroundEconomy.equip(withPhoto, BackgroundCatalog.DEFAULT_BACKGROUND)!!
+        assertEquals(BackgroundCatalog.DEFAULT_BACKGROUND, switchedAway.equippedBackground)
+
+        val reEquipped = BackgroundEconomy.equip(switchedAway, BackgroundCatalog.CUSTOM_BACKGROUND)!!
+        assertEquals(BackgroundCatalog.CUSTOM_BACKGROUND, reEquipped.equippedBackground)
+    }
 }

@@ -184,6 +184,7 @@ fun MainScreen(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeModeChanged: (ThemeMode) -> Unit = {},
     equippedBackground: String = com.daedalusapps.mylittleserver.save.BackgroundCatalog.DEFAULT_BACKGROUND,
+    customBackgroundPath: String? = null,
     feedAnimTrigger: Int = 0,
     consumableInventory: Map<String, Int> = emptyMap(),
     onFeedConsumable: (String) -> Unit = {},
@@ -232,7 +233,7 @@ fun MainScreen(
                             border = BorderStroke(1.dp, palette.border),
                         ) {
                             Box(modifier = Modifier.fillMaxWidth()) {
-                                BackgroundCanvas(backgroundId = equippedBackground, modifier = Modifier.matchParentSize())
+                                BackgroundCanvas(backgroundId = equippedBackground, customBackgroundPath = customBackgroundPath, modifier = Modifier.matchParentSize())
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -475,10 +476,16 @@ fun MainScreen(
                 colors = CardDefaults.cardColors(containerColor = palette.surface),
                 border = BorderStroke(1.dp, palette.border),
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    BackgroundCanvas(
+                        backgroundId = equippedBackground,
+                        customBackgroundPath = customBackgroundPath,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                     RackieHero(
                         stage = state.stage,
                         mood = state.mood,
@@ -548,6 +555,7 @@ fun MainScreen(
                             color = palette.critical,
                             fontWeight = FontWeight.Bold,
                         )
+                    }
                     }
                 }
             }

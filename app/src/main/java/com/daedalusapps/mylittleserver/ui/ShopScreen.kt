@@ -43,6 +43,7 @@ fun ShopScreen(
     onUnequipAccessory: (com.daedalusapps.mylittleserver.save.AccessorySlot) -> Unit = {},
     onBuyBackground: (String) -> Unit = {},
     onEquipBackground: (String) -> Unit = {},
+    onPickCustomBackground: () -> Unit = {},
     onBuyConsumable: (String) -> Unit = {},
     onBuyProceduralItem: (com.daedalusapps.mylittleserver.save.ProceduralItem) -> Unit = {},
     onEquipProceduralAccent: (String) -> Unit = {},
@@ -278,6 +279,41 @@ fun ShopScreen(
                                 onClick = { onBuyBackground(bg.id) },
                                 enabled = save.rack.credits >= bg.costCredits,
                             ) { Text("Buy") }
+                        }
+                    }
+                }
+            }
+
+            val customReady = !save.customBackgroundPath.isNullOrBlank()
+            val customEquipped = save.equippedBackground == com.daedalusapps.mylittleserver.save.BackgroundCatalog.CUSTOM_BACKGROUND
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.surface),
+                border = BorderStroke(1.dp, palette.border),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Custom Photo", fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                        Text(
+                            if (customReady) "Device image ready" else "Pick an image from your device",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                    OutlinedButton(onClick = onPickCustomBackground) {
+                        Text(if (customReady) "Change" else "Upload")
+                    }
+                    if (customReady) {
+                        if (customEquipped) {
+                            OutlinedButton(onClick = {}, enabled = false) { Text("Equipped") }
+                        } else {
+                            Button(onClick = {
+                                onEquipBackground(com.daedalusapps.mylittleserver.save.BackgroundCatalog.CUSTOM_BACKGROUND)
+                            }) { Text("Equip") }
                         }
                     }
                 }
