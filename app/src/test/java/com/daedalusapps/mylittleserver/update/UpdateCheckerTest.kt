@@ -62,4 +62,13 @@ class UpdateCheckerTest {
         val ignored = base.copy(ignoredUpdateVersionCode = 33)
         assertEquals(33, ignored.ignoredUpdateVersionCode)
     }
+
+    @Test
+    fun `evaluateResult distinguishes Available, UpToDate, and Error`() {
+        val newer = """{"versionCode":35,"versionName":"2.9.5","apkUrl":"https://example.com/a.apk"}"""
+        val older = """{"versionCode":30,"versionName":"2.9.0","apkUrl":"https://example.com/a.apk"}"""
+        assertTrue(UpdateChecker.evaluateResult(34, newer) is UpdateCheckResult.Available)
+        assertEquals(UpdateCheckResult.UpToDate, UpdateChecker.evaluateResult(34, older))
+        assertTrue(UpdateChecker.evaluateResult(34, "not-json") is UpdateCheckResult.Error)
+    }
 }
