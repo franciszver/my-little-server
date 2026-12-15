@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
             val current = model.uiState.collectAsState().value
             val availableUpdate = model.availableUpdate.collectAsState().value
             val updateDownloading = model.updateDownloading.collectAsState().value
+            val updateCheckStatus = model.updateCheckStatus.collectAsState().value
             val tutorialState = model.tutorialState.collectAsState().value
             val feedAnimTrigger = model.feedAnimTrigger.collectAsState().value
             val activeMode = (current as? SimScreenState.Main)?.save?.rack?.mode
@@ -260,9 +261,11 @@ class MainActivity : ComponentActivity() {
                             onBoop = model::playBoop,
                             availableUpdate = availableUpdate,
                             updateDownloading = updateDownloading,
+                            updateCheckStatus = updateCheckStatus,
                             onInstallUpdate = model::installUpdate,
                             onDismissUpdate = model::dismissUpdate,
-                            onCheckUpdates = model::checkForUpdates,
+                            onIgnoreUpdate = model::ignoreUpdate,
+                            onCheckUpdates = { model.checkForUpdates(manual = true) },
                             updateManifestUrl = current.save.updateManifestUrl,
                             onUpdateManifestUrlChanged = model::setUpdateManifestUrl,
                             vacationModeActive = current.save.rack.vacationModeActive,

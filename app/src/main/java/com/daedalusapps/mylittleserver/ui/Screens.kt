@@ -160,8 +160,10 @@ fun MainScreen(
     onBoop: () -> Unit = {},
     availableUpdate: com.daedalusapps.mylittleserver.update.UpdateManifest? = null,
     updateDownloading: Boolean = false,
+    updateCheckStatus: String? = null,
     onInstallUpdate: () -> Unit = {},
     onDismissUpdate: () -> Unit = {},
+    onIgnoreUpdate: () -> Unit = {},
     onCheckUpdates: () -> Unit = {},
     updateManifestUrl: String = com.daedalusapps.mylittleserver.update.UpdateChecker.DEFAULT_MANIFEST_URL,
     onUpdateManifestUrlChanged: (String) -> Unit = {},
@@ -820,6 +822,24 @@ fun MainScreen(
                     TextButton(onClick = { onUpdateManifestUrlChanged(urlDraft) }) { Text("Save URL") }
                     TextButton(onClick = onCheckUpdates) { Text("Check for Updates") }
                 }
+                if (updateCheckStatus != null) {
+                    Text(updateCheckStatus, style = MaterialTheme.typography.labelSmall, color = palette.accent)
+                }
+                if (availableUpdate != null) {
+                    Button(
+                        onClick = {
+                            showSettings = false
+                            onInstallUpdate()
+                        },
+                        enabled = !updateDownloading,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            if (updateDownloading) "Downloading..."
+                            else "Upgrade to v${availableUpdate.versionName}",
+                        )
+                    }
+                }
 
                 var ghDraft by remember(githubUsername) { mutableStateOf(githubUsername) }
                 OutlinedTextField(
@@ -840,6 +860,36 @@ fun MainScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+
+    if (availableUpdate != null) {
+        AlertDialog(
+            onDismissRequest = { if (!updateDownloading) onDismissUpdate() },
+            title = { Text("Update Available: v${availableUpdate.versionName}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("A new version of My Little Server is ready to install (currently v${BuildConfig.VERSION_NAME}).")
+                    if (!availableUpdate.notes.isNullOrBlank()) {
+                        Text(availableUpdate.notes, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = onInstallUpdate, enabled = !updateDownloading) {
+                    Text(if (updateDownloading) "Downloading..." else "Upgrade")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = onIgnoreUpdate, enabled = !updateDownloading) {
+                        Text("Ignore Version")
+                    }
+                    TextButton(onClick = onDismissUpdate, enabled = !updateDownloading) {
+                        Text("Later")
+                    }
+                }
+            },
+        )
     }
 
     if (showEvolutionDialog) {

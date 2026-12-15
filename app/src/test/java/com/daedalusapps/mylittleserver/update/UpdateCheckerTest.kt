@@ -49,4 +49,17 @@ class UpdateCheckerTest {
         assertTrue(UpdateChecker.verifySha256(bytes, "   "))
         assertFalse(UpdateChecker.verifySha256(bytes, "0000000000000000"))
     }
+
+    @Test
+    fun `SaveData ignoredUpdateVersionCode defaults to null and persists`() {
+        val base = com.daedalusapps.mylittleserver.save.SaveData(
+            seed = 1L,
+            rack = com.daedalusapps.mylittleserver.sim.RackState.new("Test", com.daedalusapps.mylittleserver.sim.GameMode.COZY, 1_000L),
+            lastWallMs = 1_000L,
+            bootNonce = "n",
+        )
+        assertNull(base.ignoredUpdateVersionCode)
+        val ignored = base.copy(ignoredUpdateVersionCode = 33)
+        assertEquals(33, ignored.ignoredUpdateVersionCode)
+    }
 }

@@ -46,6 +46,7 @@ data class SaveData(
     val lastPingWallMs: Long? = null,
     val stickyNotes: List<StickyNote> = emptyList(),
     val updateManifestUrl: String = com.daedalusapps.mylittleserver.update.UpdateChecker.DEFAULT_MANIFEST_URL,
+    val ignoredUpdateVersionCode: Int? = null,
     val dailyQuests: DailyQuestState = DailyQuestState(),
     val dailyStreakDays: Int = 0,
     val lastCheckInDayEpoch: Long? = null,
