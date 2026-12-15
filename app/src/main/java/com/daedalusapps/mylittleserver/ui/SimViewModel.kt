@@ -81,7 +81,13 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
         val loaded = if (session.hasSave()) session.resume() else null
         val save = loaded?.let {
             val day = DailyQuestEngine.dayEpochFor(System.currentTimeMillis())
-            val updated = DailyQuestEngine.recordCheckIn(DailyQuestEngine.ensureForDay(it, day), day)
+            val quested = DailyQuestEngine.recordCheckIn(DailyQuestEngine.ensureForDay(it, day), day)
+            val resolvedUrl = UpdateChecker.resolveManifestUrl(quested.updateManifestUrl)
+            val updated = if (resolvedUrl != quested.updateManifestUrl) {
+                quested.copy(updateManifestUrl = resolvedUrl)
+            } else {
+                quested
+            }
             if (updated != it) session.update { updated } ?: updated else it
         }
         _uiState.value = save?.let { SimScreenState.Main(it) } ?: SimScreenState.Onboarding
@@ -463,15 +469,14 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setUpdateManifestUrl(url: String) {
-        session.update { it.copy(updateManifestUrl = url.trim().ifEmpty { UpdateChecker.DEFAULT_MANIFEST_URL }) }
+        val resolved = UpdateChecker.resolveManifestUrl(url)
+        session.update { it.copy(updateManifestUrl = resolved) }
             ?.let { _uiState.value = SimScreenState.Main(it) }
     }
 
     fun checkForUpdates(manual: Boolean = true) {
         val save = (uiState.value as? SimScreenState.Main)?.save
-        val url = save?.updateManifestUrl
-            ?.takeIf { it.isNotBlank() }
-            ?: UpdateChecker.DEFAULT_MANIFEST_URL
+        val url = UpdateChecker.resolveManifestUrl(save?.updateManifestUrl)
         val ignoredCode = save?.ignoredUpdateVersionCode
         if (manual) _updateCheckStatus.value = "Checking for updates..."
         viewModelScope.launch {

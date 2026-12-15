@@ -12,8 +12,8 @@ android {
         applicationId = "com.daedalusapps.mylittleserver"
         minSdk = 26
         targetSdk = 36
-        versionCode = 34
-        versionName = "2.9.4"
+        versionCode = 35
+        versionName = "2.9.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -30,6 +30,14 @@ sealed interface UpdateCheckResult {
 object UpdateChecker {
 
     const val DEFAULT_MANIFEST_URL = "https://github.com/franciszver/my-little-server/releases/latest/download/version.json"
+
+    fun resolveManifestUrl(savedUrl: String?): String {
+        val trimmed = savedUrl?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.startsWith("http://", ignoreCase = true)) {
+            return DEFAULT_MANIFEST_URL
+        }
+        return trimmed
+    }
     private const val TIMEOUT_MS = 10_000
 
     private val json = Json { ignoreUnknownKeys = true }
