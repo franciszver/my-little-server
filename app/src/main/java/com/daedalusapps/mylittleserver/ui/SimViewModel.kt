@@ -475,17 +475,27 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
         val ignoredCode = save?.ignoredUpdateVersionCode
         if (manual) _updateCheckStatus.value = "Checking for updates..."
         viewModelScope.launch {
-            val manifest = UpdateChecker.fetchAvailableUpdate(url, BuildConfig.VERSION_CODE)
-            if (manifest != null && (!manual && manifest.versionCode == ignoredCode)) {
-                _availableUpdate.value = null
-            } else {
-                _availableUpdate.value = manifest
-            }
-            if (manual) {
-                _updateCheckStatus.value = if (manifest != null) {
-                    "Update v${manifest.versionName} available!"
-                } else {
-                    "You're on the latest version (v${BuildConfig.VERSION_NAME})."
+            when (val result = UpdateChecker.checkForUpdate(url, BuildConfig.VERSION_CODE)) {
+                is com.daedalusapps.mylittleserver.update.UpdateCheckResult.Available -> {
+                    if (!manual && result.manifest.versionCode == ignoredCode) {
+                        _availableUpdate.value = null
+                    } else {
+                        _availableUpdate.value = result.manifest
+                    }
+                    if (manual) {
+                        _updateCheckStatus.value = "Update v${result.manifest.versionName} available!"
+                    }
+                }
+                com.daedalusapps.mylittleserver.update.UpdateCheckResult.UpToDate -> {
+                    _availableUpdate.value = null
+                    if (manual) {
+                        _updateCheckStatus.value = "You're on the latest version (v${BuildConfig.VERSION_NAME})."
+                    }
+                }
+                is com.daedalusapps.mylittleserver.update.UpdateCheckResult.Error -> {
+                    if (manual) {
+                        _updateCheckStatus.value = "Update check failed (${result.message})."
+                    }
                 }
             }
         }
