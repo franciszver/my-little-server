@@ -21,20 +21,34 @@ data class UpdateManifest(
     val notes: String? = null,
 )
 
+sealed interface UpdateCheckResult {
+    data class Available(val manifest: UpdateManifest) : UpdateCheckResult
+    data object UpToDate : UpdateCheckResult
+    data class Error(val message: String) : UpdateCheckResult
+}
+
 object UpdateChecker {
 
     const val DEFAULT_MANIFEST_URL = "https://github.com/franciszver/my-little-server/releases/latest/download/version.json"
-    private const val TIMEOUT_MS = 2_500
+    private const val TIMEOUT_MS = 10_000
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun evaluate(currentVersionCode: Int, manifestJson: String): UpdateManifest? {
+    fun evaluateResult(currentVersionCode: Int, manifestJson: String): UpdateCheckResult {
         val manifest = runCatching { json.decodeFromString<UpdateManifest>(manifestJson) }.getOrNull()
-            ?: return null
-        if (manifest.versionCode <= currentVersionCode) return null
-        if (!manifest.apkUrl.startsWith("http://") && !manifest.apkUrl.startsWith("https://")) return null
-        return manifest
+            ?: return UpdateCheckResult.Error("Invalid update manifest")
+        if (!manifest.apkUrl.startsWith("http://") && !manifest.apkUrl.startsWith("https://")) {
+            return UpdateCheckResult.Error("Invalid APK URL in manifest")
+        }
+        return if (manifest.versionCode > currentVersionCode) {
+            UpdateCheckResult.Available(manifest)
+        } else {
+            UpdateCheckResult.UpToDate
+        }
     }
+
+    fun evaluate(currentVersionCode: Int, manifestJson: String): UpdateManifest? =
+        (evaluateResult(currentVersionCode, manifestJson) as? UpdateCheckResult.Available)?.manifest
 
     fun verifySha256(bytes: ByteArray, expectedHex: String?): Boolean {
         val expected = expectedHex?.trim()?.takeIf { it.isNotEmpty() } ?: return true
@@ -43,26 +57,38 @@ object UpdateChecker {
         return actual.equals(expected, ignoreCase = true)
     }
 
-    suspend fun fetchAvailableUpdate(
+    suspend fun checkForUpdate(
         manifestUrl: String,
         currentVersionCode: Int,
-    ): UpdateManifest? = withContext(Dispatchers.IO) {
-        if (manifestUrl.isBlank()) return@withContext null
+    ): UpdateCheckResult = withContext(Dispatchers.IO) {
+        if (manifestUrl.isBlank()) return@withContext UpdateCheckResult.Error("No manifest URL configured")
         runCatching {
             val conn = (URL(manifestUrl).openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
+                instanceFollowRedirects = true
                 requestMethod = "GET"
             }
             try {
-                if (conn.responseCode !in 200..299) return@runCatching null
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    return@runCatching UpdateCheckResult.Error("HTTP $code")
+                }
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
-                evaluate(currentVersionCode, body)
+                evaluateResult(currentVersionCode, body)
             } finally {
                 conn.disconnect()
             }
-        }.getOrNull()
+        }.getOrElse { err ->
+            UpdateCheckResult.Error(err.message ?: err.javaClass.simpleName)
+        }
     }
+
+    suspend fun fetchAvailableUpdate(
+        manifestUrl: String,
+        currentVersionCode: Int,
+    ): UpdateManifest? =
+        (checkForUpdate(manifestUrl, currentVersionCode) as? UpdateCheckResult.Available)?.manifest
 
     suspend fun downloadApk(
         context: Context,
@@ -70,8 +96,8 @@ object UpdateChecker {
     ): File? = withContext(Dispatchers.IO) {
         runCatching {
             val conn = (URL(manifest.apkUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 5_000
-                readTimeout = 15_000
+                connectTimeout = TIMEOUT_MS
+                readTimeout = 30_000
                 requestMethod = "GET"
             }
             try {
