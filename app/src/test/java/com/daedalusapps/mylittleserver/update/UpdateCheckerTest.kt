@@ -71,4 +71,12 @@ class UpdateCheckerTest {
         assertEquals(UpdateCheckResult.UpToDate, UpdateChecker.evaluateResult(34, older))
         assertTrue(UpdateChecker.evaluateResult(34, "not-json") is UpdateCheckResult.Error)
     }
+
+    @Test
+    fun `resolveManifestUrl migrates blank or cleartext http URLs to DEFAULT_MANIFEST_URL`() {
+        assertEquals(UpdateChecker.DEFAULT_MANIFEST_URL, UpdateChecker.resolveManifestUrl(null))
+        assertEquals(UpdateChecker.DEFAULT_MANIFEST_URL, UpdateChecker.resolveManifestUrl(""))
+        assertEquals(UpdateChecker.DEFAULT_MANIFEST_URL, UpdateChecker.resolveManifestUrl("http://100.64.0.1:8080/version.json"))
+        assertEquals("https://custom.example.com/version.json", UpdateChecker.resolveManifestUrl("https://custom.example.com/version.json"))
+    }
 }

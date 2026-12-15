@@ -820,7 +820,12 @@ fun MainScreen(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onUpdateManifestUrlChanged(urlDraft) }) { Text("Save URL") }
-                    TextButton(onClick = onCheckUpdates) { Text("Check for Updates") }
+                    TextButton(onClick = {
+                        val def = com.daedalusapps.mylittleserver.update.UpdateChecker.DEFAULT_MANIFEST_URL
+                        urlDraft = def
+                        onUpdateManifestUrlChanged(def)
+                    }) { Text("Reset URL") }
+                    TextButton(onClick = onCheckUpdates) { Text("Check") }
                 }
                 if (updateCheckStatus != null) {
                     Text(updateCheckStatus, style = MaterialTheme.typography.labelSmall, color = palette.accent)
