@@ -79,21 +79,21 @@ After the PR is merged into `main`:
    ```
 2. **Generate `version.json`** for the in-app `UpdateChecker` (polls `releases/latest/download/version.json`):
    ```bash
-   cp app/build/outputs/apk/release/app-release.apk /tmp/mls-X.Y.Z.apk
+   cp app/build/outputs/apk/release/app-release.apk /tmp/app-release-X.Y.Z.apk
    python3 tools/write_version_json.py \
      --version-code <N> \
      --version-name X.Y.Z \
      --base-url https://github.com/franciszver/my-little-server/releases/download/vX.Y.Z \
      --notes "Release summary" \
      --out /tmp/version.json \
-     /tmp/mls-X.Y.Z.apk
+     /tmp/app-release-X.Y.Z.apk
    ```
 3. **Publish GitHub Release**:
    ```bash
-   gh release create vX.Y.Z /tmp/mls-X.Y.Z.apk /tmp/version.json \
+   gh release create vX.Y.Z /tmp/app-release-X.Y.Z.apk /tmp/version.json \
      --title "vX.Y.Z" \
      --notes "Release summary"
-   rm -f /tmp/mls-X.Y.Z.apk /tmp/version.json
+   rm -f /tmp/app-release-X.Y.Z.apk /tmp/version.json
    ```
 4. **Deploy to connected Android device (ADB)**:
    ```bash
