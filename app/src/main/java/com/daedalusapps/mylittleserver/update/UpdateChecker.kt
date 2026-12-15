@@ -23,7 +23,7 @@ data class UpdateManifest(
 
 object UpdateChecker {
 
-    const val DEFAULT_MANIFEST_URL = ""
+    const val DEFAULT_MANIFEST_URL = "https://github.com/franciszver/my-little-server/releases/latest/download/version.json"
     private const val TIMEOUT_MS = 2_500
 
     private val json = Json { ignoreUnknownKeys = true }
