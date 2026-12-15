@@ -62,6 +62,33 @@ class MainActivity : ComponentActivity() {
                 if (raw != null) model.importSaveJson(raw)
             }
         }
+        val customBgLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.GetContent(),
+        ) { uri ->
+            if (uri != null) {
+                val outFile = java.io.File(filesDir, "custom_background.jpg")
+                val decoded = contentResolver.openInputStream(uri)?.use {
+                    android.graphics.BitmapFactory.decodeStream(it)
+                }
+                if (decoded != null) {
+                    val maxDim = 1080f
+                    val scale = minOf(1f, maxDim / maxOf(decoded.width, decoded.height))
+                    val targetW = (decoded.width * scale).toInt().coerceAtLeast(1)
+                    val targetH = (decoded.height * scale).toInt().coerceAtLeast(1)
+                    val scaled = if (scale < 1f) {
+                        android.graphics.Bitmap.createScaledBitmap(decoded, targetW, targetH, true)
+                    } else {
+                        decoded
+                    }
+                    outFile.outputStream().use { out ->
+                        scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, out)
+                    }
+                    if (scaled !== decoded) decoded.recycle()
+                    decoded.recycle()
+                    model.setCustomBackground(outFile.absolutePath)
+                }
+            }
+        }
         setContent {
             val current = model.uiState.collectAsState().value
             val availableUpdate = model.availableUpdate.collectAsState().value
@@ -136,6 +163,7 @@ class MainActivity : ComponentActivity() {
                             onUnequipAccessory = model::unequipAccessory,
                             onBuyBackground = model::buyBackground,
                             onEquipBackground = model::equipBackground,
+                            onPickCustomBackground = { customBgLauncher.launch("image/*") },
                             onBuyConsumable = model::buyConsumable,
                             onBuyProceduralItem = model::buyProceduralItem,
                             onEquipProceduralAccent = model::equipProceduralAccent,
@@ -259,6 +287,7 @@ class MainActivity : ComponentActivity() {
                             themeMode = current.save.themeMode,
                             onThemeModeChanged = model::setThemeMode,
                             equippedBackground = current.save.equippedBackground,
+                            customBackgroundPath = current.save.customBackgroundPath,
                             feedAnimTrigger = feedAnimTrigger,
                             consumableInventory = current.save.consumableInventory,
                             onFeedConsumable = model::feedConsumable,

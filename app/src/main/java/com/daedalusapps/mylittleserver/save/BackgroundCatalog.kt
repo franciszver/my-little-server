@@ -11,6 +11,7 @@ data class RackBackground(
 object BackgroundCatalog {
 
     const val DEFAULT_BACKGROUND = "cozy-desk"
+    const val CUSTOM_BACKGROUND = "custom-photo"
 
     val ITEMS: List<RackBackground> = listOf(
         RackBackground(DEFAULT_BACKGROUND, "Cozy Desk", 0),
@@ -35,8 +36,18 @@ object BackgroundEconomy {
     }
 
     fun equip(save: SaveData, backgroundId: String): SaveData? {
+        if (backgroundId == BackgroundCatalog.CUSTOM_BACKGROUND) {
+            if (save.customBackgroundPath.isNullOrBlank()) return null
+            return save.copy(equippedBackground = backgroundId)
+        }
         if (backgroundId !in save.ownedBackgrounds) return null
         if (BackgroundCatalog.byId(backgroundId) == null) return null
         return save.copy(equippedBackground = backgroundId)
     }
+
+    fun setCustomBackground(save: SaveData, path: String): SaveData =
+        save.copy(
+            customBackgroundPath = path,
+            equippedBackground = BackgroundCatalog.CUSTOM_BACKGROUND,
+        )
 }

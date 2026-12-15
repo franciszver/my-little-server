@@ -65,7 +65,7 @@ fun RackieHero(
     thermalPercent: Double = 100.0,
     status: RackStatus = RackStatus.HEALTHY,
     branch: RackBranch? = null,
-    size: Dp = 156.dp,
+    size: Dp? = null,
     showBubble: Boolean = false,
     dialogueEvent: DialogueEvent? = null,
     headAccessory: String? = null,
@@ -218,9 +218,10 @@ fun RackieHero(
             Spacer(Modifier.height(4.dp))
         }
 
+        val resolvedSize = size ?: stageHeroSize(stage)
         Box(
             modifier = Modifier
-                .size(size)
+                .size(resolvedSize)
                 .then(clickableModifier),
             contentAlignment = Alignment.Center,
         ) {
@@ -311,7 +312,7 @@ fun RackieHero(
                 contentDescription = rackName,
                 filterQuality = FilterQuality.None,
                 modifier = Modifier
-                    .size(size * 0.84f)
+                    .size(resolvedSize * 0.84f)
                     .graphicsLayer {
                         translationX = shiverX
                         translationY = if (status == RackStatus.BRICKED) 0f else bobOffset
@@ -325,7 +326,7 @@ fun RackieHero(
                 faceId = faceAccessory,
                 deskId = deskAccessory,
                 modifier = Modifier
-                    .size(size * 0.84f)
+                    .size(resolvedSize * 0.84f)
                     .graphicsLayer {
                         translationX = shiverX
                         translationY = if (status == RackStatus.BRICKED) 0f else bobOffset
@@ -335,4 +336,11 @@ fun RackieHero(
             )
         }
     }
+}
+
+fun stageHeroSize(stage: Int): Dp = when (stage.coerceIn(1, 4)) {
+    1 -> 116.dp
+    2 -> 140.dp
+    3 -> 164.dp
+    else -> 188.dp
 }

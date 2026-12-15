@@ -62,6 +62,7 @@ data class SaveData(
     val themeMode: com.daedalusapps.mylittleserver.ui.ThemeMode = com.daedalusapps.mylittleserver.ui.ThemeMode.SYSTEM,
     val ownedBackgrounds: List<String> = listOf(BackgroundCatalog.DEFAULT_BACKGROUND),
     val equippedBackground: String = BackgroundCatalog.DEFAULT_BACKGROUND,
+    val customBackgroundPath: String? = null,
     val consumableInventory: Map<String, Int> = emptyMap(),
     val extraRacks: List<RackState> = emptyList(),
     val activeRackIndex: Int = 0,

@@ -53,7 +53,7 @@ SKINS = {
 }
 
 MOODS = ["happy", "chill", "worried", "sweating", "dead"]
-STAGE_SIZE = {1: (28, 28), 2: (34, 36), 3: (38, 42), 4: (42, 46)}
+STAGE_SIZE = {1: (24, 24), 2: (32, 34), 3: (40, 44), 4: (46, 50)}
 
 
 def parse_color(c):
@@ -189,11 +189,12 @@ def draw_rackie(stage, mood, skin):
     # Soft ground shadow
     c.ellipse(x0 + 2, y1, x1 - 2, y1 + 4, fill=(90, 75, 65, 55))
 
-    # Stubby cute feet
-    c.rounded_rect(x0 + 4, y1 - 1, x0 + 9, y1 + 2, r=1, fill=pal["outline"])
-    c.rounded_rect(x1 - 9, y1 - 1, x1 - 4, y1 + 2, r=1, fill=pal["outline"])
+    # Stubby cute feet (wider rack stabilizers at higher stages)
+    foot_w = 5 if stage <= 2 else 7
+    c.rounded_rect(x0 + 3, y1 - 1, x0 + 3 + foot_w, y1 + 2, r=1, fill=pal["outline"])
+    c.rounded_rect(x1 - 3 - foot_w, y1 - 1, x1 - 3, y1 + 2, r=1, fill=pal["outline"])
 
-    # Stage accessories
+    # Stage accessories on top
     cx = BASE // 2
     if stage == 1:
         c.line(cx, y0 - 4, cx, y0, pal["outline"])
@@ -203,31 +204,52 @@ def draw_rackie(stage, mood, skin):
         c.line(cx + 6, y0 - 5, cx + 6, y0, pal["outline"])
         c.ellipse(cx + 4, y0 - 8, cx + 8, y0 - 4, fill=pal["accent"], outline=pal["outline"])
     elif stage == 3:
-        for dx in (-7, 7):
+        for dx in (-9, 9):
             c.line(cx + dx, y0 - 6, cx + dx, y0, pal["outline"])
             c.ellipse(cx + dx - 2, y0 - 9, cx + dx + 2, y0 - 5, fill=pal["accent"], outline=pal["outline"])
     elif stage == 4:
-        c.rect(cx - 7, y0 - 4, cx + 7, y0, fill="#FBBF24", outline=pal["outline"])
-        c.rect(cx - 1, y0 - 7, cx + 1, y0 - 4, fill="#FBBF24", outline=pal["outline"])
+        # Top rack lightbar + golden crown
+        c.rect(x0 + 6, y0 - 2, x1 - 6, y0, fill=pal["accent"], outline=pal["outline"])
+        c.rect(cx - 7, y0 - 6, cx + 7, y0 - 2, fill="#FBBF24", outline=pal["outline"])
+        c.rect(cx - 1, y0 - 9, cx + 1, y0 - 6, fill="#FBBF24", outline=pal["outline"])
 
     # Main rounded chibi chassis
-    c.rounded_rect(x0, y0, x1, y1, r=4, fill=pal["body"], outline=pal["outline"])
+    c.rounded_rect(x0, y0, x1, y1, r=3 if stage >= 3 else 4, fill=pal["body"], outline=pal["outline"])
     c.line(x0 + 4, y0 + 1, x1 - 4, y0 + 1, pal["highlight"])
     c.line(x0 + 4, y1 - 1, x1 - 4, y1 - 1, pal["shade"])
 
+    # Vertical rack rails for stages 3 & 4
+    if stage >= 3:
+        c.line(x0 + 3, y0 + 3, x0 + 3, y1 - 3, pal["shade"])
+        c.line(x1 - 3, y0 + 3, x1 - 3, y1 - 3, pal["shade"])
+
+    # Side cooling vents for stages 2+
+    if stage >= 2:
+        for vy in range(y0 + 7, y0 + 14, 2):
+            c.line(x0 + 1, vy, x0 + 2, vy, pal["outline"])
+            c.line(x1 - 2, vy, x1 - 1, vy, pal["outline"])
+
     # Recessed glowing LCD face bezel
-    sx0, sy0 = x0 + 4, y0 + 5
-    sx1, sy1 = x1 - 4, y0 + 5 + max(13, h // 2 - 2)
+    inset = 5 if stage >= 3 else 4
+    sx0, sy0 = x0 + inset, y0 + 4
+    sx1, sy1 = x1 - inset, y0 + 4 + min(18, max(12, h // 2 - 4))
     c.rounded_rect(sx0, sy0, sx1, sy1, r=2, fill=pal["screen"], outline=pal["outline"])
 
-    # Drive bays & cute LEDs
-    bay_y = sy1 + 3
-    if bay_y + 3 < y1 - 2:
-        c.line(x0 + 5, bay_y, x1 - 5, bay_y, pal["shade"])
-        c.rect(x0 + 5, bay_y + 2, x0 + 7, bay_y + 3, fill=pal["led"])
-        c.rect(x0 + 9, bay_y + 2, x0 + 11, bay_y + 3, fill=pal["accent"])
-        if bay_y + 7 < y1 - 2:
-            c.line(x0 + 5, bay_y + 6, x1 - 5, bay_y + 6, pal["shade"])
+    # Stacked server drive bays & LEDs scaled by stage
+    bay_y = sy1 + 2
+    bay_index = 0
+    while bay_y + 4 < y1 - 2:
+        c.rounded_rect(x0 + inset, bay_y, x1 - inset, bay_y + 4, r=1, fill=pal["shade"], outline=pal["outline"])
+        led_a = pal["led"] if bay_index % 2 == 0 else pal["accent"]
+        led_b = pal["accent"] if bay_index % 2 == 0 else pal["led"]
+        c.rect(x0 + inset + 2, bay_y + 1, x0 + inset + 3, bay_y + 2, fill=led_a)
+        c.rect(x0 + inset + 5, bay_y + 1, x0 + inset + 6, bay_y + 2, fill=led_b)
+        if stage >= 3 and (x1 - inset) - (x0 + inset) >= 22:
+            # Extra drive slot bars on right side of blade
+            for dx in range(10, (x1 - inset) - (x0 + inset) - 4, 3):
+                c.line(x0 + inset + dx, bay_y + 1, x0 + inset + dx, bay_y + 3, pal["highlight"])
+        bay_y += 6
+        bay_index += 1
 
     draw_face(c, sx0, sy0, sx1, sy1, mood, pal)
 

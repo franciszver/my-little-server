@@ -378,6 +378,11 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
             ?.let { _uiState.value = SimScreenState.Main(it); play(Sfx.HAPPY_CHIRP, it) }
     }
 
+    fun setCustomBackground(path: String) {
+        session.update { com.daedalusapps.mylittleserver.save.BackgroundEconomy.setCustomBackground(it, path) }
+            ?.let { _uiState.value = SimScreenState.Main(it); play(Sfx.HAPPY_CHIRP, it) }
+    }
+
     fun sendTestNotification() {
         val save = (uiState.value as? SimScreenState.Main)?.save ?: return
         val planned = com.daedalusapps.mylittleserver.notify.PlannedNotification(
