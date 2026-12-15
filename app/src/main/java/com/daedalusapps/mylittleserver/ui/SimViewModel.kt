@@ -466,6 +466,7 @@ class SimViewModel(application: Application) : AndroidViewModel(application) {
 
     fun checkForUpdates() {
         val url = (uiState.value as? SimScreenState.Main)?.save?.updateManifestUrl
+            ?.takeIf { it.isNotBlank() }
             ?: UpdateChecker.DEFAULT_MANIFEST_URL
         viewModelScope.launch {
             _availableUpdate.value = UpdateChecker.fetchAvailableUpdate(url, BuildConfig.VERSION_CODE)
