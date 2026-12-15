@@ -238,29 +238,33 @@ fun MainScreen(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                Text(
-                                    "${state.name} • Stage ${state.stage}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = palette.textPrimary,
-                                )
-                                Text(
-                                    "${state.credits}c • ${state.temperatureCelsius}°C",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = palette.textSecondary,
-                                )
-                        val seasonEvent = com.daedalusapps.mylittleserver.sim.SeasonEngine.currentEvent()
-                                Text(
-                                    "${seasonEvent.season.icon} ${seasonEvent.season.label} • ${seasonEvent.title}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = palette.accent,
-                                )
-                                if (githubUsername.isNotBlank()) {
-                                    Text(
-                                        "GitHub @$githubUsername • ${githubStreakDays}d coding streak",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = palette.textSecondary,
-                                    )
+                                HeroTextPill {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            "${state.name} • Stage ${state.stage}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.textPrimary,
+                                        )
+                                        Text(
+                                            "${state.credits}c • ${state.temperatureCelsius}°C",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = palette.textSecondary,
+                                        )
+                                        val seasonEvent = com.daedalusapps.mylittleserver.sim.SeasonEngine.currentEvent()
+                                        Text(
+                                            "${seasonEvent.season.icon} ${seasonEvent.season.label} • ${seasonEvent.title}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.accent,
+                                        )
+                                        if (githubUsername.isNotBlank()) {
+                                            Text(
+                                                "GitHub @$githubUsername • ${githubStreakDays}d coding streak",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = palette.textSecondary,
+                                            )
+                                        }
+                                    }
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 RackieHero(
@@ -281,7 +285,14 @@ fun MainScreen(
                                     onBoop = onBoop,
                                 )
                                 Spacer(Modifier.height(6.dp))
-                                OutlinedButton(onClick = onFeedSnack, enabled = canFeedSnack) {
+                                OutlinedButton(
+                                    onClick = onFeedSnack,
+                                    enabled = canFeedSnack,
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = palette.surface.copy(alpha = 0.86f),
+                                        disabledContainerColor = palette.surface.copy(alpha = 0.72f),
+                                    ),
+                                ) {
                                     Text(if (canFeedSnack) "Data Packets (+5 XP)" else "Data Packets Cooling Down")
                                 }
                                 val ownedConsumables = com.daedalusapps.mylittleserver.save.ConsumableCatalog.ITEMS.filter {
@@ -291,7 +302,12 @@ fun MainScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         ownedConsumables.forEach { item ->
                                             val count = consumableInventory[item.id] ?: 0
-                                            OutlinedButton(onClick = { onFeedConsumable(item.id) }) {
+                                            OutlinedButton(
+                                                onClick = { onFeedConsumable(item.id) },
+                                                colors = ButtonDefaults.outlinedButtonColors(
+                                                    containerColor = palette.surface.copy(alpha = 0.86f),
+                                                ),
+                                            ) {
                                                 Text("${item.shortName} x$count")
                                             }
                                         }
@@ -506,6 +522,10 @@ fun MainScreen(
                     OutlinedButton(
                         onClick = onFeedSnack,
                         enabled = canFeedSnack,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = palette.surface.copy(alpha = 0.86f),
+                            disabledContainerColor = palette.surface.copy(alpha = 0.72f),
+                        ),
                     ) {
                         Text(if (canFeedSnack) "Data Packets (+5 XP)" else "Data Packets Cooling Down")
                     }
@@ -516,45 +536,52 @@ fun MainScreen(
                         TemperatureBand.HOT -> palette.warning
                         TemperatureBand.CRITICAL -> palette.critical
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                    ) {
-                        Text(
-                            "${state.temperatureCelsius}°C",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = tempColor,
-                        )
-                        Text(
-                            "Mood: ${state.mood.name.lowercase()}",
-                            fontFamily = FontFamily.Monospace,
-                            color = palette.textPrimary,
-                        )
-                        Text(
-                            "Up ${state.uptime}",
-                            fontFamily = FontFamily.Monospace,
-                            color = palette.textSecondary,
-                        )
-                    }
-                    if (state.branch != null) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            SpriteLookup.branchLabel(state.branch),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color(SpriteLookup.branchAccentHex(state.branch)),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    if (state.status != RackStatus.HEALTHY) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "STATUS: ${state.status.name}",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontFamily = FontFamily.Monospace,
-                            color = palette.critical,
-                            fontWeight = FontWeight.Bold,
-                        )
+                    HeroTextPill(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                            ) {
+                                Text(
+                                    "${state.temperatureCelsius}°C",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = tempColor,
+                                )
+                                Text(
+                                    "Mood: ${state.mood.name.lowercase()}",
+                                    fontFamily = FontFamily.Monospace,
+                                    color = palette.textPrimary,
+                                )
+                                Text(
+                                    "Up ${state.uptime}",
+                                    fontFamily = FontFamily.Monospace,
+                                    color = palette.textSecondary,
+                                )
+                            }
+                            if (state.branch != null) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    SpriteLookup.branchLabel(state.branch),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color(SpriteLookup.branchAccentHex(state.branch)),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                            if (state.status != RackStatus.HEALTHY) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "STATUS: ${state.status.name}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = palette.critical,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
                     }
                     }
                 }
@@ -1086,6 +1113,27 @@ private fun ClusterFamilyShelf(
                     color = palette.textPrimary,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun HeroTextPill(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val palette = LocalRackPalette.current
+    Surface(
+        modifier = modifier,
+        color = palette.surface.copy(alpha = 0.86f),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, palette.border.copy(alpha = 0.6f)),
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
         }
     }
 }
